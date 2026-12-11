@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.skeleton { background: linear-gradient(90deg, #e2e8f0, #f1f5f9, #e2e8f0); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 6px; }
+@keyframes sk { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }

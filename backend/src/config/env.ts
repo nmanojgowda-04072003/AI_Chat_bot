@@ -1,0 +1,29 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(4000),
+  DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_EXPIRES_IN: z.string().default('8h'),
+  FRONTEND_ORIGIN: z.string().url(),
+  AI_PROVIDER: z.enum(['anthropic', 'mock']).default('mock'),
+  AI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().default('claude-haiku-5-5'),
+  AI_TIMEOUT_MS: z.coerce.number().default(15000),
+  AI_CONTEXT_MESSAGES: z.coerce.number().default(10),
+  LOG_LEVEL: z.string().default('info'),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  console.error('Invalid environment configuration:');
+  for (const i of parsed.error.issues) console.error(`  ${i.path.join('.')}: ${i.message}`);
+  process.exit(1);
+}
+if (parsed.data.AI_PROVIDER === 'anthropic' && !parsed.data.AI_API_KEY) {
+  console.error('AI_API_KEY is required when AI_PROVIDER=anthropic');
+  process.exit(1);
+}
+export const env = parsed.data;
